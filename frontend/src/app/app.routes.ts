@@ -711,36 +711,81 @@ export class QueueComponent implements OnInit {
           <span>{{ savedMsg }}</span>
         </div>
 
+        <div class="filter-pills" role="group" aria-label="Modo de envio">
+          <button type="button" class="pill-btn" [class.active]="mode === 'gmail'" (click)="setMode('gmail')">
+            Gmail (Rápido)
+          </button>
+          <button type="button" class="pill-btn" [class.active]="mode === 'custom'" (click)="setMode('custom')">
+            SMTP Personalizado
+          </button>
+        </div>
+
         <div class="field">
           <label for="kindleEmail">Email do seu Kindle (destino)</label>
           <input id="kindleEmail" name="kindleEmail" type="email" [(ngModel)]="settings.kindleEmail" class="kindle-input" placeholder="seunome@kindle.com" />
         </div>
 
-        <div class="field">
-          <label for="smtpFromEmail">Email remetente (Seu endereço autorizado)</label>
-          <input id="smtpFromEmail" name="smtpFromEmail" type="email" [(ngModel)]="settings.smtpFromEmail" class="kindle-input" placeholder="arthas_52538dec@euploading.com" />
-        </div>
-
-        <div class="field-row">
-          <div class="field" style="flex:2;">
-            <label for="smtpServer">Servidor SMTP</label>
-            <input id="smtpServer" name="smtpServer" type="text" [(ngModel)]="settings.smtpServer" class="kindle-input" placeholder="ex: smtp.gmail.com" />
+        <ng-container *ngIf="mode === 'gmail'">
+          <div class="field">
+            <label for="gmailAddress">Seu e-mail Gmail (remetente autorizado na Amazon)</label>
+            <input
+              id="gmailAddress"
+              name="gmailAddress"
+              type="email"
+              [(ngModel)]="gmailAddress"
+              class="kindle-input"
+              placeholder="seuemail@gmail.com"
+              required
+            />
           </div>
-          <div class="field" style="flex:1;">
-            <label for="smtpPort">Porta SMTP</label>
-            <input id="smtpPort" name="smtpPort" type="number" [(ngModel)]="settings.smtpPort" class="kindle-input" placeholder="587" />
+
+          <div class="field">
+            <label for="gmailAppPassword">Senha de App do Google (16 letras)</label>
+            <input
+              id="gmailAppPassword"
+              name="gmailAppPassword"
+              type="password"
+              [(ngModel)]="settings.smtpPassword"
+              class="kindle-input"
+              placeholder="xxxx xxxx xxxx xxxx"
+            />
+            <span class="book-sub">
+              Gere em
+              <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer" style="color:var(--kindle-accent);">
+                myaccount.google.com/apppasswords
+              </a>
+              (não use sua senha normal do Gmail).
+            </span>
           </div>
-        </div>
+        </ng-container>
 
-        <div class="field">
-          <label for="smtpUser">Usuário SMTP</label>
-          <input id="smtpUser" name="smtpUser" type="text" [(ngModel)]="settings.smtpUser" class="kindle-input" placeholder="usuário ou email de autenticação SMTP" />
-        </div>
+        <ng-container *ngIf="mode === 'custom'">
+          <div class="field">
+            <label for="smtpFromEmail">Email remetente (Seu endereço autorizado)</label>
+            <input id="smtpFromEmail" name="smtpFromEmail" type="email" [(ngModel)]="settings.smtpFromEmail" class="kindle-input" placeholder="seuemail@dominio.com" />
+          </div>
 
-        <div class="field">
-          <label for="smtpPassword">Senha SMTP (ou App Password)</label>
-          <input id="smtpPassword" name="smtpPassword" type="password" [(ngModel)]="settings.smtpPassword" class="kindle-input" placeholder="••••••••" />
-        </div>
+          <div class="field-row">
+            <div class="field" style="flex:2;">
+              <label for="smtpServer">Servidor SMTP</label>
+              <input id="smtpServer" name="smtpServer" type="text" [(ngModel)]="settings.smtpServer" class="kindle-input" placeholder="ex: smtp.gmail.com" />
+            </div>
+            <div class="field" style="flex:1;">
+              <label for="smtpPort">Porta SMTP</label>
+              <input id="smtpPort" name="smtpPort" type="number" [(ngModel)]="settings.smtpPort" class="kindle-input" placeholder="587" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="smtpUser">Usuário SMTP</label>
+            <input id="smtpUser" name="smtpUser" type="text" [(ngModel)]="settings.smtpUser" class="kindle-input" placeholder="usuário ou email de autenticação SMTP" />
+          </div>
+
+          <div class="field">
+            <label for="smtpPassword">Senha SMTP (ou App Password)</label>
+            <input id="smtpPassword" name="smtpPassword" type="password" [(ngModel)]="settings.smtpPassword" class="kindle-input" placeholder="••••••••" />
+          </div>
+        </ng-container>
 
         <button type="submit" class="btn-kindle-primary" style="padding:10px 16px;font-size:14px;">
           Salvar Configurações
@@ -748,17 +793,15 @@ export class QueueComponent implements OnInit {
       </form>
 
       <aside class="info-card">
-        <h3>Como funciona o envio para o Kindle</h3>
+        <h3>Como enviar com seu Gmail</h3>
         <p>
-          O Minerva envia o arquivo <strong>EPUB</strong> diretamente para o seu Kindle via e-mail:
+          O modo <strong>Gmail (Rápido)</strong> já preenche automaticamente o servidor <code>smtp.gmail.com</code> na porta <code>587</code>.
         </p>
         <ul>
-          <li><strong>Remetente:</strong> <code>{{ settings.smtpFromEmail || 'arthas_52538dec@euploading.com' }}</code></li>
-          <li><strong>Destino Kindle:</strong> <code>{{ settings.kindleEmail || 'yago.marialva_dbb9c6@kindle.com' }}</code></li>
+          <li><strong>1.</strong> Ative a verificação em duas etapas na sua conta Google e crie uma <strong>Senha de App</strong> para o Minerva.</li>
+          <li><strong>2.</strong> Informe seu <code>&#64;gmail.com</code> e a Senha de App ao lado.</li>
+          <li><strong>3.</strong> Confirme que esse <code>&#64;gmail.com</code> está autorizado na Amazon em <em>Gerenciar seu conteúdo e dispositivos → Preferências → Configurações de documentos pessoais</em>.</li>
         </ul>
-        <p>
-          Certifique-se de que o e-mail remetente esteja adicionado na lista de <em>E-mails de Documentos Pessoais Aprovados</em> nas configurações da sua conta Amazon, e preencha os dados do servidor SMTP ao lado para disparar os envios.
-        </p>
       </aside>
     </div>
   `,
@@ -836,10 +879,12 @@ export class QueueComponent implements OnInit {
   ]
 })
 export class SettingsComponent implements OnInit {
+  mode: 'gmail' | 'custom' = 'gmail';
+  gmailAddress = '';
   settings: any = {
     kindleEmail: 'yago.marialva_dbb9c6@kindle.com',
-    smtpFromEmail: 'arthas_52538dec@euploading.com',
-    smtpServer: '',
+    smtpFromEmail: '',
+    smtpServer: 'smtp.gmail.com',
     smtpPort: 587,
     smtpUser: '',
     smtpPassword: ''
@@ -855,15 +900,43 @@ export class SettingsComponent implements OnInit {
           ...this.settings,
           ...data,
           kindleEmail: data.kindleEmail || 'yago.marialva_dbb9c6@kindle.com',
-          smtpFromEmail: data.smtpFromEmail || 'arthas_52538dec@euploading.com',
           smtpPort: data.smtpPort || 587
         };
+        if (!data.smtpServer || data.smtpServer === 'smtp.gmail.com') {
+          this.mode = 'gmail';
+          this.settings.smtpServer = 'smtp.gmail.com';
+          if ((data.smtpUser || '').includes('@gmail.com')) {
+            this.gmailAddress = data.smtpUser;
+          } else if ((data.smtpFromEmail || '').includes('@gmail.com')) {
+            this.gmailAddress = data.smtpFromEmail;
+          }
+        } else {
+          this.mode = 'custom';
+        }
       }
     });
   }
 
+  setMode(m: 'gmail' | 'custom') {
+    this.mode = m;
+    if (m === 'gmail') {
+      this.settings.smtpServer = 'smtp.gmail.com';
+      this.settings.smtpPort = 587;
+    }
+  }
+
   save() {
     this.savedMsg = '';
+    if (this.mode === 'gmail') {
+      const email = this.gmailAddress.trim();
+      this.settings.smtpServer = 'smtp.gmail.com';
+      this.settings.smtpPort = 587;
+      this.settings.smtpUser = email;
+      this.settings.smtpFromEmail = email;
+      if (this.settings.smtpPassword) {
+        this.settings.smtpPassword = this.settings.smtpPassword.replace(/\s+/g, '');
+      }
+    }
     this.minerva.saveSettings(this.settings).subscribe(() => {
       this.savedMsg = 'Configurações do Kindle salvas com sucesso!';
     });
