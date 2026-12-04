@@ -22,7 +22,7 @@ export class MinervaService {
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const host = window.location.host;
     this.socket = new WebSocket(`${protocol}//${host}/ws/`);
-    
+
     this.socket.onmessage = (event) => {
       try {
         const msg: WsMessage = JSON.parse(event.data);
@@ -31,7 +31,7 @@ export class MinervaService {
         console.error('Error parsing WS message', e);
       }
     };
-    
+
     this.socket.onclose = () => {
       console.log('WS connection closed. Reconnecting in 5s...');
       setTimeout(() => this.connectWs(), 5000);
@@ -60,6 +60,10 @@ export class MinervaService {
 
   convertBook(id: number): Observable<any> {
     return this.http.post<any>(`/api/convert?id=${id}`, {});
+  }
+
+  sendToKindle(id: number): Observable<any> {
+    return this.http.post<any>(`/api/send-kindle?id=${id}`, {});
   }
 
   getSettings(): Observable<any> {

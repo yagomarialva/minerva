@@ -31,50 +31,69 @@ func (s *Sender) SendBookToKindle(book *models.Book, settings *models.Settings) 
 	}
 
 	log.Printf("Preparing to send '%s' to %s", book.Title, settings.KindleEmail)
-	
-	s.hub.Broadcast <- ws.Message{
+
+	s.broadcast(ws.Message{
 		Type: "KINDLE_SEND_START",
 		Payload: map[string]interface{}{
 			"bookId": book.ID,
 			"title":  book.Title,
 			"status": "Sending to Kindle...",
 		},
+	})
+
+	fromEmail := settings.SMTPFromEmail
+	if fromEmail == "" {
+		fromEmail = settings.SMTPUser
+	}
+	port := settings.SMTPPort
+	if port == 0 {
+		port = 587
 	}
 
 	m := gomail.NewMessage()
-	m.SetHeader("From", settings.SMTPFromEmail)
+	m.SetHeader("From", fromEmail)
 	m.SetHeader("To", settings.KindleEmail)
 	m.SetHeader("Subject", fmt.Sprintf("Send to Kindle: %s", book.Title))
 	m.SetBody("text/plain", "Your book, sent via MINERVA.")
-	
+
 	// Attach the book file
 	m.Attach(book.FilePath)
 
-	d := gomail.NewDialer(settings.SMTPServer, settings.SMTPPort, settings.SMTPUser, settings.SMTPPassword)
+	d := gomail.NewDialer(settings.SMTPServer, port, settings.SMTPUser, settings.SMTPPassword)
 	d.TLSConfig = &tls.Config{InsecureSkipVerify: true} // Ensure compatibility with self-signed or older SMTP configs
 
 	err := d.DialAndSend(m)
 	if err != nil {
-		s.hub.Broadcast <- ws.Message{
+		s.broadcast(ws.Message{
 			Type: "KINDLE_SEND_ERROR",
 			Payload: map[string]interface{}{
 				"bookId": book.ID,
 				"error":  err.Error(),
 			},
-		}
+		})
 		return fmt.Errorf("failed to send email: %w", err)
 	}
 
 	log.Printf("Successfully sent '%s' to Kindle", book.Title)
-	
-	s.hub.Broadcast <- ws.Message{
+
+	s.broadcast(ws.Message{
 		Type: "KINDLE_SEND_SUCCESS",
 		Payload: map[string]interface{}{
 			"bookId": book.ID,
 			"title":  book.Title,
 			"status": "Sent to Kindle",
 		},
-	}
+	})
 
 	return nil
+}
+
+func (s *Sender) broadcast(msg ws.Message) {
+	if s.hub == nil {
+		return
+	}
+	select {
+	case s.hub.Broadcast <- msg:
+	default:
+	}
 }

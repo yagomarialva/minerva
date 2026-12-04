@@ -1,41 +1,70 @@
 :root {
-  --bg-color: #000000;
-  --nav-bg: rgba(25, 25, 25, 0.65);
-  --text-primary: #FFFFFF;
-  --text-secondary: #8E8E93;
-  --neon-purple: #B200FF;
-  --neon-purple-glow: rgba(178, 0, 255, 0.4);
-  --glass-blur: blur(20px);
-  --border-color: rgba(255, 255, 255, 0.1);
+  --bg-paper: #f6f4ee;
+  --bg-surface: #ffffff;
+  --bg-elevated: #efece4;
+  --ink-primary: #1a1a1a;
+  --ink-secondary: #595854;
+  --ink-muted: #888680;
+  --border-ink: #dfddd5;
+  --kindle-navy: #232f3e;
+  --kindle-accent: #007185;
+  --kindle-accent-hover: #005868;
+  --kindle-amber: #e47911;
+  --success-ink: #1e6b3a;
+  --success-bg: #eaf5ee;
+  --error-ink: #b12704;
+  --error-bg: #fdf0ed;
+  --cover-shadow: 0 4px 12px rgba(26, 26, 26, 0.12), 0 1px 3px rgba(26, 26, 26, 0.08);
+  --font-serif: "Georgia", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-body {
+[data-theme="dark"] {
+  --bg-paper: #121212;
+  --bg-surface: #1d1d1f;
+  --bg-elevated: #28282b;
+  --ink-primary: #eceae4;
+  --ink-secondary: #aba9a2;
+  --ink-muted: #787670;
+  --border-ink: #303034;
+  --kindle-navy: #161b22;
+  --kindle-accent: #4fa8b8;
+  --kindle-accent-hover: #6bc0cf;
+  --kindle-amber: #f09436;
+  --success-ink: #6bd492;
+  --success-bg: rgba(30, 107, 58, 0.22);
+  --error-ink: #ff7b5c;
+  --error-bg: rgba(177, 39, 4, 0.22);
+  --cover-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
   margin: 0;
   padding: 0;
-  background-color: var(--bg-color);
-  color: var(--text-primary);
-  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, sans-serif;
-  font-weight: 200;
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.glass-panel {
-  background-color: var(--nav-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border-top: 0.5px solid var(--border-color);
-  border-bottom: 0.5px solid var(--border-color);
+button, input, select {
+  font-family: inherit;
 }
 
-a, button {
-  color: var(--neon-purple);
-  text-decoration: none;
-  background: none;
-  border: none;
-  cursor: pointer;
-  transition: all 0.2s ease;
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid var(--kindle-accent);
+  outline-offset: 2px;
 }
 
 h1, h2, h3 {
-  font-weight: 200;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  margin: 0;
 }
