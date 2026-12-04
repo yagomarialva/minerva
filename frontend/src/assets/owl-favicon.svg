@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#232F3E"/>
+  <!-- Owl ear tufts & head/body silhouette -->
+  <path d="M16 14L23 20C25.8 18.7 28.8 18 32 18C35.2 18 38.2 18.7 41 20L48 14L46.5 25.5C48.7 28.8 50 32.8 50 37C50 47.5 41.9 54 32 54C22.1 54 14 47.5 14 37C14 32.8 15.3 28.8 17.5 25.5L16 14Z" fill="#F6F4EE"/>
+  <!-- Eyes -->
+  <circle cx="24.5" cy="30.5" r="5.5" fill="#232F3E"/>
+  <circle cx="39.5" cy="30.5" r="5.5" fill="#232F3E"/>
+  <circle cx="24.5" cy="30.5" r="2.3" fill="#E47911"/>
+  <circle cx="39.5" cy="30.5" r="2.3" fill="#E47911"/>
+  <!-- Beak -->
+  <path d="M29.2 35.5L32 40.5L34.8 35.5H29.2Z" fill="#E47911"/>
+  <!-- Subtle chest feathers / book lines -->
+  <path d="M25 45.5C27.2 47 29.5 47.5 32 47.5C34.5 47.5 36.8 47 39 45.5" stroke="#232F3E" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

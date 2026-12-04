@@ -11,7 +11,16 @@ import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/rou
     <div class="kindle-shell">
       <header class="kindle-header">
         <div class="header-inner">
-          <a routerLink="/library" class="brand" aria-label="Início da Biblioteca Kindle">
+          <a routerLink="/library" class="brand" aria-label="Início da Biblioteca Minerva Kindle">
+            <svg class="brand-owl" viewBox="0 0 64 64" width="30" height="30" fill="none" aria-hidden="true">
+              <path d="M16 14L23 20C25.8 18.7 28.8 18 32 18C35.2 18 38.2 18.7 41 20L48 14L46.5 25.5C48.7 28.8 50 32.8 50 37C50 47.5 41.9 54 32 54C22.1 54 14 47.5 14 37C14 32.8 15.3 28.8 17.5 25.5L16 14Z" fill="currentColor"/>
+              <circle cx="24.5" cy="30.5" r="5" fill="var(--bg-surface)"/>
+              <circle cx="39.5" cy="30.5" r="5" fill="var(--bg-surface)"/>
+              <circle cx="24.5" cy="30.5" r="2.2" fill="var(--kindle-amber)"/>
+              <circle cx="39.5" cy="30.5" r="2.2" fill="var(--kindle-amber)"/>
+              <path d="M29.2 35.5L32 40.5L34.8 35.5H29.2Z" fill="var(--kindle-amber)"/>
+              <path d="M25 45.5C27.2 47 29.5 47.5 32 47.5C34.5 47.5 36.8 47 39 45.5" stroke="var(--bg-surface)" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
             <span class="brand-wordmark">kindle</span>
             <span class="brand-badge">MINERVA</span>
           </a>

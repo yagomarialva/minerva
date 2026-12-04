@@ -25,11 +25,17 @@
 
 .brand {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
   text-decoration: none;
   color: var(--ink-primary);
   flex-shrink: 0;
+
+  .brand-owl {
+    display: block;
+    flex-shrink: 0;
+    color: var(--ink-primary);
+  }
 
   .brand-wordmark {
     font-family: var(--font-serif);
