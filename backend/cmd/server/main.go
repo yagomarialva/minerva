@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/minerva/backend/covers"
@@ -62,14 +63,9 @@ func main() {
 	// Backfill covers for existing EPUBs in the library
 	go backfillCovers(db, booksDir, hub)
 
-	// Seed default Kindle settings if not present
+	// Seed default Kindle settings from environment variables if not present
 	var seeded models.Settings
-	db.Attrs(models.Settings{
-		KindleEmail:    "yago.marialva_dbb9c6@kindle.com",
-		SMTPFromEmail:  "arthas_52538dec@euploading.com",
-		SMTPPort:       587,
-		MaxConcurrency: 3,
-	}).FirstOrCreate(&seeded, models.Settings{ID: 1})
+	db.Attrs(defaultSettingsFromEnv()).FirstOrCreate(&seeded, models.Settings{ID: 1})
 
 	// Setup HTTP Routes
 	http.HandleFunc("/ws/", func(w http.ResponseWriter, r *http.Request) {
@@ -474,12 +470,7 @@ func main() {
 		}
 
 		var settings models.Settings
-		db.Attrs(models.Settings{
-			KindleEmail:    "yago.marialva_dbb9c6@kindle.com",
-			SMTPFromEmail:  "arthas_52538dec@euploading.com",
-			SMTPPort:       587,
-			MaxConcurrency: 3,
-		}).FirstOrCreate(&settings, models.Settings{ID: 1})
+		db.Attrs(defaultSettingsFromEnv()).FirstOrCreate(&settings, models.Settings{ID: 1})
 
 		if settings.KindleEmail == "" {
 			writeJSONError(w, "Email do Kindle não configurado", http.StatusBadRequest)
@@ -507,12 +498,7 @@ func main() {
 		var settings models.Settings
 
 		if r.Method == http.MethodGet {
-			db.Attrs(models.Settings{
-				KindleEmail:    "yago.marialva_dbb9c6@kindle.com",
-				SMTPFromEmail:  "arthas_52538dec@euploading.com",
-				SMTPPort:       587,
-				MaxConcurrency: 3,
-			}).FirstOrCreate(&settings, models.Settings{ID: 1})
+			db.Attrs(defaultSettingsFromEnv()).FirstOrCreate(&settings, models.Settings{ID: 1})
 			w.Header().Set("Content-Type", "application/json")
 			json.NewEncoder(w).Encode(settings)
 		} else if r.Method == http.MethodPost {
@@ -549,6 +535,22 @@ func main() {
 	log.Printf("Server listening on port %s", port)
 	if err := http.ListenAndServe(":"+port, nil); err != nil {
 		log.Fatal("ListenAndServe: ", err)
+	}
+}
+
+func defaultSettingsFromEnv() models.Settings {
+	port := 587
+	if p, err := strconv.Atoi(os.Getenv("SMTP_PORT")); err == nil && p > 0 {
+		port = p
+	}
+	return models.Settings{
+		KindleEmail:    os.Getenv("KINDLE_EMAIL"),
+		SMTPServer:     os.Getenv("SMTP_SERVER"),
+		SMTPPort:       port,
+		SMTPUser:       os.Getenv("SMTP_USER"),
+		SMTPPassword:   os.Getenv("SMTP_PASSWORD"),
+		SMTPFromEmail:  os.Getenv("SMTP_FROM_EMAIL"),
+		MaxConcurrency: 3,
 	}
 }
 

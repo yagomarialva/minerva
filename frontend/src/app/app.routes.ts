@@ -882,7 +882,7 @@ export class SettingsComponent implements OnInit {
   mode: 'gmail' | 'custom' = 'gmail';
   gmailAddress = '';
   settings: any = {
-    kindleEmail: 'yago.marialva_dbb9c6@kindle.com',
+    kindleEmail: '',
     smtpFromEmail: '',
     smtpServer: 'smtp.gmail.com',
     smtpPort: 587,
@@ -899,7 +899,7 @@ export class SettingsComponent implements OnInit {
         this.settings = {
           ...this.settings,
           ...data,
-          kindleEmail: data.kindleEmail || 'yago.marialva_dbb9c6@kindle.com',
+          kindleEmail: data.kindleEmail || '',
           smtpPort: data.smtpPort || 587
         };
         if (!data.smtpServer || data.smtpServer === 'smtp.gmail.com') {
