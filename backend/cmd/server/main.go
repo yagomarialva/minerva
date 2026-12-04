@@ -63,14 +63,13 @@ func main() {
 	go backfillCovers(db, booksDir, hub)
 
 	// Seed default Kindle settings if not present
-	defaultSettings := models.Settings{
-		ID:             1,
+	var seeded models.Settings
+	db.Attrs(models.Settings{
 		KindleEmail:    "yago.marialva_dbb9c6@kindle.com",
 		SMTPFromEmail:  "arthas_52538dec@euploading.com",
 		SMTPPort:       587,
 		MaxConcurrency: 3,
-	}
-	db.FirstOrCreate(&defaultSettings, models.Settings{ID: 1})
+	}).FirstOrCreate(&seeded, models.Settings{ID: 1})
 
 	// Setup HTTP Routes
 	http.HandleFunc("/ws/", func(w http.ResponseWriter, r *http.Request) {
@@ -475,13 +474,12 @@ func main() {
 		}
 
 		var settings models.Settings
-		db.FirstOrCreate(&settings, models.Settings{
-			ID:             1,
+		db.Attrs(models.Settings{
 			KindleEmail:    "yago.marialva_dbb9c6@kindle.com",
 			SMTPFromEmail:  "arthas_52538dec@euploading.com",
 			SMTPPort:       587,
 			MaxConcurrency: 3,
-		})
+		}).FirstOrCreate(&settings, models.Settings{ID: 1})
 
 		if settings.KindleEmail == "" {
 			writeJSONError(w, "Email do Kindle não configurado", http.StatusBadRequest)
@@ -509,13 +507,12 @@ func main() {
 		var settings models.Settings
 
 		if r.Method == http.MethodGet {
-			db.FirstOrCreate(&settings, models.Settings{
-				ID:             1,
+			db.Attrs(models.Settings{
 				KindleEmail:    "yago.marialva_dbb9c6@kindle.com",
 				SMTPFromEmail:  "arthas_52538dec@euploading.com",
 				SMTPPort:       587,
 				MaxConcurrency: 3,
-			})
+			}).FirstOrCreate(&settings, models.Settings{ID: 1})
 			w.Header().Set("Content-Type", "application/json")
 			json.NewEncoder(w).Encode(settings)
 		} else if r.Method == http.MethodPost {
