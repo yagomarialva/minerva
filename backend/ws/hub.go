@@ -33,7 +33,7 @@ type Hub struct {
 func NewHub() *Hub {
 	return &Hub{
 		clients:   make(map[*websocket.Conn]bool),
-		Broadcast: make(chan Message),
+		Broadcast: make(chan Message, 64),
 	}
 }
 

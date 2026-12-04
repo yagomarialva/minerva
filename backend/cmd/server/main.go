@@ -15,6 +15,7 @@ import (
 	"github.com/minerva/backend/ws"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
 )
 
 func main() {
@@ -25,7 +26,9 @@ func main() {
 	if dbPath == "" {
 		dbPath = "minerva.db"
 	}
-	db, err := gorm.Open(sqlite.Open(dbPath), &gorm.Config{})
+	db, err := gorm.Open(sqlite.Open(dbPath), &gorm.Config{
+		Logger: logger.Default.LogMode(logger.Error),
+	})
 	if err != nil {
 		log.Fatalf("failed to connect database: %v", err)
 	}
@@ -70,6 +73,10 @@ func main() {
 			log.Printf("Search error: %v", err)
 			http.Error(w, "Error executing search", http.StatusInternalServerError)
 			return
+		}
+
+		if results == nil {
+			results = []models.Book{}
 		}
 
 		w.Header().Set("Content-Type", "application/json")
