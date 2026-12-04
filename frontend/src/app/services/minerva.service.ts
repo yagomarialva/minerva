@@ -66,6 +66,18 @@ export class MinervaService {
     return this.http.post<any>(`/api/send-kindle?id=${id}`, {});
   }
 
+  uploadBook(formData: FormData): Observable<any> {
+    return this.http.post<any>('/api/books', formData);
+  }
+
+  updateBook(id: number, data: FormData | any): Observable<any> {
+    return this.http.put<any>(`/api/books?id=${id}`, data);
+  }
+
+  deleteBook(id: number): Observable<any> {
+    return this.http.delete<any>(`/api/books?id=${id}`);
+  }
+
   getSettings(): Observable<any> {
     return this.http.get<any>('/api/settings');
   }

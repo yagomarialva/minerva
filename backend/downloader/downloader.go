@@ -16,6 +16,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/minerva/backend/covers"
 	"github.com/minerva/backend/models"
 	"github.com/minerva/backend/ws"
 	"gorm.io/gorm"
@@ -87,6 +88,11 @@ func (d *Downloader) processDownload(book *models.Book) {
 		book.Status = "Error"
 		d.db.Save(book)
 	} else {
+		if strings.EqualFold(book.Extension, "EPUB") && book.FilePath != "" {
+			if coverPath, coverErr := covers.ExtractEPUBCover(book.FilePath, d.booksDir, book.ID); coverErr == nil && coverPath != "" {
+				book.CoverURL = fmt.Sprintf("/api/cover?id=%d", book.ID)
+			}
+		}
 		log.Printf("Download completed: %s -> %s", book.Title, book.FilePath)
 		book.Status = "Completed"
 		d.db.Save(book)

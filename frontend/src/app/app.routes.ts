@@ -6,7 +6,7 @@ import { MinervaService } from './services/minerva.service';
 
 @Component({
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink],
   template: `
     <div class="page-header">
       <div class="page-title-group">
@@ -15,6 +15,14 @@ import { MinervaService } from './services/minerva.service';
       </div>
 
       <div class="toolbar-controls">
+        <input
+          type="search"
+          [(ngModel)]="librarySearch"
+          placeholder="Filtrar biblioteca..."
+          aria-label="Filtrar livros na biblioteca"
+          style="padding:6px 10px;border-radius:6px;border:1px solid var(--border-ink);background:var(--bg-surface);color:var(--ink-primary);font-size:13px;"
+        />
+
         <div class="filter-pills" role="group" aria-label="Filtrar por formato">
           <button type="button" class="pill-btn" [class.active]="formatFilter === 'ALL'" (click)="formatFilter = 'ALL'">Todos</button>
           <button type="button" class="pill-btn" [class.active]="formatFilter === 'EPUB'" (click)="formatFilter = 'EPUB'">EPUB</button>
@@ -25,6 +33,10 @@ import { MinervaService } from './services/minerva.service';
           <button type="button" class="pill-btn" [class.active]="viewMode === 'grid'" (click)="viewMode = 'grid'">Grade</button>
           <button type="button" class="pill-btn" [class.active]="viewMode === 'list'" (click)="viewMode = 'list'">Lista</button>
         </div>
+
+        <button type="button" class="btn-kindle-primary" style="flex:0 0 auto;" (click)="openCreateModal()">
+          + Adicionar Livro
+        </button>
       </div>
     </div>
 
@@ -41,7 +53,13 @@ import { MinervaService } from './services/minerva.service';
     <div [class]="viewMode === 'grid' ? 'books-grid' : 'books-list'" *ngIf="filteredBooks.length > 0">
       <article class="book-card" *ngFor="let book of filteredBooks">
         <div class="book-cover">
-          <img *ngIf="book.coverUrl && !brokenCovers[book.id]" [src]="book.coverUrl" [alt]="book.title" (error)="brokenCovers[book.id] = true" />
+          <img
+            *ngIf="book.coverUrl && !brokenCovers[book.id]"
+            [src]="book.coverUrl"
+            [alt]="book.title"
+            referrerpolicy="no-referrer"
+            (error)="brokenCovers[book.id] = true"
+          />
           <div class="cover-fallback">
             <div class="cover-title">{{ book.title }}</div>
             <div class="cover-author">{{ book.author || 'Autor desconhecido' }}</div>
@@ -52,7 +70,7 @@ import { MinervaService } from './services/minerva.service';
         <div class="book-meta">
           <div class="book-title" [title]="book.title">{{ book.title }}</div>
           <div class="book-author">{{ book.author || 'Autor desconhecido' }}</div>
-          <div class="book-sub">{{ book.filesize || 'Pronto' }} • Na biblioteca</div>
+          <div class="book-sub">{{ book.filesize || 'Pronto' }} • {{ book.language || 'Português' }}</div>
 
           <div class="book-actions">
             <button
@@ -66,6 +84,14 @@ import { MinervaService } from './services/minerva.service';
 
             <button type="button" class="btn-kindle-secondary" (click)="downloadFile(book)">
               Baixar
+            </button>
+
+            <button type="button" class="btn-kindle-secondary" (click)="openEditModal(book)">
+              Editar
+            </button>
+
+            <button type="button" class="btn-kindle-danger" (click)="confirmDelete(book)">
+              Excluir
             </button>
 
             <button
@@ -84,13 +110,115 @@ import { MinervaService } from './services/minerva.service';
 
     <div class="empty-state" *ngIf="filteredBooks.length === 0">
       <h3>Sua biblioteca Kindle está vazia</h3>
-      <p>Busque livros no eLivros ou na Internet para baixar e enviar ao seu Kindle.</p>
-      <a routerLink="/search" class="btn-kindle-primary" style="display:inline-block;text-decoration:none;">Descobrir Livros</a>
+      <p>Busque livros no eLivros ou na Internet, ou envie um arquivo EPUB/PDF do seu computador.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <a routerLink="/search" class="btn-kindle-primary" style="flex:0 0 auto;text-decoration:none;padding:9px 16px;">Descobrir Livros</a>
+        <button type="button" class="btn-kindle-secondary" (click)="openCreateModal()">+ Adicionar Livro</button>
+      </div>
+    </div>
+
+    <!-- Modal: Adicionar Livro -->
+    <div class="kindle-modal-backdrop" *ngIf="showCreateModal" (click)="closeModals()">
+      <form class="kindle-modal" (click)="$event.stopPropagation()" (ngSubmit)="submitCreate()">
+        <div class="modal-header">
+          <h3>Adicionar Livro à Biblioteca</h3>
+          <button type="button" class="pill-btn" (click)="closeModals()">✕</button>
+        </div>
+
+        <div class="field">
+          <label for="newBookFile">Arquivo do livro (EPUB, PDF, MOBI, AZW3) *</label>
+          <input id="newBookFile" type="file" accept=".epub,.pdf,.mobi,.azw3" (change)="onNewFileSelected($event)" required />
+        </div>
+
+        <div class="field">
+          <label for="newBookTitle">Título</label>
+          <input id="newBookTitle" type="text" [(ngModel)]="createForm.title" name="newTitle" placeholder="Deixe em branco para usar o nome do arquivo" />
+        </div>
+
+        <div class="field">
+          <label for="newBookAuthor">Autor</label>
+          <input id="newBookAuthor" type="text" [(ngModel)]="createForm.author" name="newAuthor" placeholder="Nome do autor" />
+        </div>
+
+        <div class="field">
+          <label for="newBookCover">Capa personalizada (opcional — EPUBs extraem automaticamente)</label>
+          <input id="newBookCover" type="file" accept="image/*" (change)="onNewCoverSelected($event)" />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-kindle-secondary" (click)="closeModals()">Cancelar</button>
+          <button type="submit" class="btn-kindle-primary" style="flex:0 0 auto;" [disabled]="savingCrud || !createFile">
+            {{ savingCrud ? 'Salvando...' : 'Adicionar Livro' }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Modal: Editar Livro -->
+    <div class="kindle-modal-backdrop" *ngIf="editingBook" (click)="closeModals()">
+      <form class="kindle-modal" (click)="$event.stopPropagation()" (ngSubmit)="submitEdit()">
+        <div class="modal-header">
+          <h3>Editar Livro</h3>
+          <button type="button" class="pill-btn" (click)="closeModals()">✕</button>
+        </div>
+
+        <div class="field">
+          <label for="editTitle">Título</label>
+          <input id="editTitle" type="text" [(ngModel)]="editForm.title" name="editTitle" required />
+        </div>
+
+        <div class="field">
+          <label for="editAuthor">Autor</label>
+          <input id="editAuthor" type="text" [(ngModel)]="editForm.author" name="editAuthor" />
+        </div>
+
+        <div class="field">
+          <label for="editLanguage">Idioma</label>
+          <input id="editLanguage" type="text" [(ngModel)]="editForm.language" name="editLanguage" />
+        </div>
+
+        <div class="field">
+          <label for="editCoverUrl">URL da Capa (opcional)</label>
+          <input id="editCoverUrl" type="url" [(ngModel)]="editForm.coverUrl" name="editCoverUrl" placeholder="https://..." />
+        </div>
+
+        <div class="field">
+          <label for="editCoverFile">Ou enviar nova imagem de capa</label>
+          <input id="editCoverFile" type="file" accept="image/*" (change)="onEditCoverSelected($event)" />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-kindle-secondary" (click)="closeModals()">Cancelar</button>
+          <button type="submit" class="btn-kindle-primary" style="flex:0 0 auto;" [disabled]="savingCrud">
+            {{ savingCrud ? 'Salvando...' : 'Salvar Alterações' }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Modal: Confirmar Exclusão -->
+    <div class="kindle-modal-backdrop" *ngIf="deletingBook" (click)="closeModals()">
+      <div class="kindle-modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>Excluir Livro</h3>
+          <button type="button" class="pill-btn" (click)="closeModals()">✕</button>
+        </div>
+        <p style="margin:0;font-size:14px;color:var(--ink-secondary);">
+          Tem certeza que deseja excluir <strong>{{ deletingBook.title }}</strong> da sua biblioteca? O arquivo também será removido do disco.
+        </p>
+        <div class="modal-actions">
+          <button type="button" class="btn-kindle-secondary" (click)="closeModals()">Cancelar</button>
+          <button type="button" class="btn-kindle-danger" [disabled]="savingCrud" (click)="submitDelete()">
+            {{ savingCrud ? 'Excluindo...' : 'Excluir Definitivamente' }}
+          </button>
+        </div>
+      </div>
     </div>
   `
 })
 export class LibraryComponent implements OnInit {
   books: any[] = [];
+  librarySearch = '';
   formatFilter: 'ALL' | 'EPUB' | 'PDF' = 'ALL';
   viewMode: 'grid' | 'list' = 'grid';
   converting: { [id: number]: boolean } = {};
@@ -100,11 +228,32 @@ export class LibraryComponent implements OnInit {
   feedbackMsg = '';
   errorMsg = '';
 
+  showCreateModal = false;
+  createForm = { title: '', author: '' };
+  createFile: File | null = null;
+  createCoverFile: File | null = null;
+
+  editingBook: any = null;
+  editForm = { title: '', author: '', language: '', coverUrl: '' };
+  editCoverFile: File | null = null;
+
+  deletingBook: any = null;
+  savingCrud = false;
+
   constructor(private minerva: MinervaService, private cdr: ChangeDetectorRef) {}
 
   get filteredBooks(): any[] {
-    if (this.formatFilter === 'ALL') return this.books;
-    return this.books.filter(b => (b.extension || '').toUpperCase() === this.formatFilter);
+    const q = this.librarySearch.trim().toLowerCase();
+    return this.books.filter(b => {
+      if (this.formatFilter !== 'ALL' && (b.extension || '').toUpperCase() !== this.formatFilter) {
+        return false;
+      }
+      if (q) {
+        const hay = `${b.title || ''} ${b.author || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
   }
 
   ngOnInit() {
@@ -119,11 +268,129 @@ export class LibraryComponent implements OnInit {
   loadLibrary() {
     this.minerva.getLibrary().subscribe(data => {
       this.books = data || [];
+      this.brokenCovers = {};
       this.books.forEach(b => {
         if (b.extension === 'EPUB') delete this.converting[b.id];
       });
       this.cdr.detectChanges();
     });
+  }
+
+  openCreateModal() {
+    this.createForm = { title: '', author: '' };
+    this.createFile = null;
+    this.createCoverFile = null;
+    this.showCreateModal = true;
+  }
+
+  onNewFileSelected(event: any) {
+    this.createFile = event?.target?.files?.[0] || null;
+  }
+
+  onNewCoverSelected(event: any) {
+    this.createCoverFile = event?.target?.files?.[0] || null;
+  }
+
+  submitCreate() {
+    if (!this.createFile) return;
+    this.savingCrud = true;
+    this.errorMsg = '';
+    const fd = new FormData();
+    fd.append('file', this.createFile);
+    if (this.createForm.title.trim()) fd.append('title', this.createForm.title.trim());
+    if (this.createForm.author.trim()) fd.append('author', this.createForm.author.trim());
+    if (this.createCoverFile) fd.append('cover', this.createCoverFile);
+
+    this.minerva.uploadBook(fd).subscribe({
+      next: (created) => {
+        this.savingCrud = false;
+        this.showCreateModal = false;
+        this.feedbackMsg = `"${created.title}" adicionado à biblioteca!`;
+        this.loadLibrary();
+      },
+      error: (err) => {
+        this.savingCrud = false;
+        this.errorMsg = err?.error?.error || 'Erro ao adicionar livro.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  openEditModal(book: any) {
+    this.editingBook = book;
+    this.editForm = {
+      title: book.title || '',
+      author: book.author || '',
+      language: book.language || 'Português',
+      coverUrl: book.coverUrl || ''
+    };
+    this.editCoverFile = null;
+  }
+
+  onEditCoverSelected(event: any) {
+    this.editCoverFile = event?.target?.files?.[0] || null;
+  }
+
+  submitEdit() {
+    if (!this.editingBook) return;
+    this.savingCrud = true;
+    this.errorMsg = '';
+
+    let payload: any;
+    if (this.editCoverFile) {
+      const fd = new FormData();
+      fd.append('title', this.editForm.title);
+      fd.append('author', this.editForm.author);
+      fd.append('language', this.editForm.language);
+      fd.append('cover', this.editCoverFile);
+      payload = fd;
+    } else {
+      payload = { ...this.editForm };
+    }
+
+    this.minerva.updateBook(this.editingBook.id, payload).subscribe({
+      next: (updated) => {
+        this.savingCrud = false;
+        this.editingBook = null;
+        this.feedbackMsg = `"${updated.title}" atualizado!`;
+        this.loadLibrary();
+      },
+      error: (err) => {
+        this.savingCrud = false;
+        this.errorMsg = err?.error?.error || 'Erro ao atualizar livro.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  confirmDelete(book: any) {
+    this.deletingBook = book;
+  }
+
+  submitDelete() {
+    if (!this.deletingBook) return;
+    const title = this.deletingBook.title;
+    this.savingCrud = true;
+    this.minerva.deleteBook(this.deletingBook.id).subscribe({
+      next: () => {
+        this.savingCrud = false;
+        this.deletingBook = null;
+        this.feedbackMsg = `"${title}" removido da biblioteca.`;
+        this.loadLibrary();
+      },
+      error: (err) => {
+        this.savingCrud = false;
+        this.errorMsg = err?.error?.error || 'Erro ao excluir livro.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  closeModals() {
+    if (this.savingCrud) return;
+    this.showCreateModal = false;
+    this.editingBook = null;
+    this.deletingBook = null;
   }
 
   downloadFile(book: any) {
@@ -195,7 +462,7 @@ export class LibraryComponent implements OnInit {
     <div class="books-grid" *ngIf="!loading && filteredResults.length > 0">
       <article class="book-card" *ngFor="let book of filteredResults; let i = index">
         <div class="book-cover">
-          <img *ngIf="book.coverUrl && !brokenCovers[i]" [src]="book.coverUrl" [alt]="book.title" (error)="brokenCovers[i] = true" />
+          <img *ngIf="book.coverUrl && !brokenCovers[i]" [src]="book.coverUrl" [alt]="book.title" referrerpolicy="no-referrer" (error)="brokenCovers[i] = true" />
           <div class="cover-fallback">
             <div class="cover-title">{{ book.title || 'Sem Título' }}</div>
             <div class="cover-author">{{ book.author || 'Desconhecido' }}</div>
