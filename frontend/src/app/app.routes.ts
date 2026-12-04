@@ -4,286 +4,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MinervaService } from './services/minerva.service';
 
-const KINDLE_SHARED_STYLES = `
-  .page-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 20px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--border-ink);
-  }
-  .page-title-group {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-  }
-  .page-title-group h2 {
-    font-size: 22px;
-    color: var(--ink-primary);
-  }
-  .count-pill {
-    font-size: 12px;
-    color: var(--ink-secondary);
-    background: var(--bg-elevated);
-    padding: 2px 8px;
-    border-radius: 12px;
-  }
-  .toolbar-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-  .filter-pills {
-    display: inline-flex;
-    background: var(--bg-elevated);
-    padding: 3px;
-    border-radius: 8px;
-    gap: 2px;
-  }
-  .pill-btn {
-    padding: 5px 11px;
-    font-size: 12px;
-    font-weight: 500;
-    border: none;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--ink-secondary);
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-  .pill-btn.active {
-    background: var(--bg-surface);
-    color: var(--ink-primary);
-    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
-  }
-  .books-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-    gap: 24px 20px;
-  }
-  .books-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .book-card {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .books-list .book-card {
-    flex-direction: row;
-    align-items: center;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-ink);
-    border-radius: 8px;
-    padding: 12px;
-    gap: 16px;
-  }
-  .book-cover {
-    position: relative;
-    aspect-ratio: 2 / 3;
-    border-radius: 3px 6px 6px 3px;
-    overflow: hidden;
-    background: linear-gradient(145deg, #2c353d 0%, #1a2026 100%);
-    box-shadow: var(--cover-shadow);
-    border-left: 3px solid rgba(0, 0, 0, 0.25);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 14px 12px;
-    color: #f6f4ee;
-  }
-  .books-list .book-cover {
-    width: 68px;
-    flex-shrink: 0;
-    padding: 6px;
-  }
-  .book-cover img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    z-index: 1;
-  }
-  .cover-fallback {
-    position: relative;
-    z-index: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    height: 100%;
-  }
-  .cover-title {
-    font-family: var(--font-serif);
-    font-size: 14px;
-    line-height: 1.25;
-    font-weight: 600;
-    display: -webkit-box;
-    -webkit-line-clamp: 4;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .books-list .cover-title {
-    font-size: 10px;
-    -webkit-line-clamp: 3;
-  }
-  .cover-author {
-    font-size: 11px;
-    opacity: 0.78;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .books-list .cover-author {
-    display: none;
-  }
-  .format-badge {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    z-index: 2;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    padding: 2px 6px;
-    border-radius: 3px;
-    background: rgba(26, 26, 26, 0.85);
-    color: #ffffff;
-  }
-  .source-badge {
-    position: absolute;
-    bottom: 8px;
-    left: 8px;
-    z-index: 2;
-    font-size: 10px;
-    font-weight: 600;
-    padding: 2px 6px;
-    border-radius: 3px;
-    background: rgba(255, 255, 255, 0.92);
-    color: #1a1a1a;
-  }
-  .source-badge.elivros {
-    background: #e47911;
-    color: #ffffff;
-  }
-  .book-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    flex: 1;
-    min-width: 0;
-  }
-  .book-title {
-    font-family: var(--font-serif);
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--ink-primary);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .book-author {
-    font-size: 12px;
-    color: var(--ink-secondary);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .book-sub {
-    font-size: 11px;
-    color: var(--ink-muted);
-  }
-  .book-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 4px;
-  }
-  .btn-kindle-primary {
-    flex: 1;
-    min-width: 105px;
-    padding: 7px 10px;
-    border-radius: 6px;
-    border: 1px solid var(--kindle-navy);
-    background: var(--kindle-navy);
-    color: #ffffff;
-    font-size: 12px;
-    font-weight: 500;
-    cursor: pointer;
-    text-align: center;
-    transition: opacity 0.15s ease;
-  }
-  .btn-kindle-primary:hover:not(:disabled) {
-    opacity: 0.9;
-  }
-  .btn-kindle-primary:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-  }
-  .btn-kindle-secondary {
-    padding: 7px 10px;
-    border-radius: 6px;
-    border: 1px solid var(--border-ink);
-    background: var(--bg-surface);
-    color: var(--ink-primary);
-    font-size: 12px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background 0.15s ease;
-  }
-  .btn-kindle-secondary:hover:not(:disabled) {
-    background: var(--bg-elevated);
-  }
-  .btn-kindle-secondary:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-  .banner {
-    padding: 12px 16px;
-    border-radius: 8px;
-    margin-bottom: 16px;
-    font-size: 13px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .banner.success {
-    background: var(--success-bg);
-    color: var(--success-ink);
-    border: 1px solid currentColor;
-  }
-  .banner.error {
-    background: var(--error-bg);
-    color: var(--error-ink);
-    border: 1px solid currentColor;
-  }
-  .empty-state {
-    text-align: center;
-    padding: 48px 20px;
-    background: var(--bg-surface);
-    border: 1px dashed var(--border-ink);
-    border-radius: 10px;
-    color: var(--ink-secondary);
-  }
-  .empty-state h3 {
-    font-size: 18px;
-    color: var(--ink-primary);
-    margin-bottom: 6px;
-  }
-  .empty-state p {
-    margin: 0 0 16px 0;
-    font-size: 14px;
-  }
-`;
-
 @Component({
   standalone: true,
   imports: [CommonModule, RouterLink],
@@ -367,8 +87,7 @@ const KINDLE_SHARED_STYLES = `
       <p>Busque livros no eLivros ou na Internet para baixar e enviar ao seu Kindle.</p>
       <a routerLink="/search" class="btn-kindle-primary" style="display:inline-block;text-decoration:none;">Descobrir Livros</a>
     </div>
-  `,
-  styles: [KINDLE_SHARED_STYLES]
+  `
 })
 export class LibraryComponent implements OnInit {
   books: any[] = [];
@@ -521,7 +240,6 @@ export class LibraryComponent implements OnInit {
     </div>
   `,
   styles: [
-    KINDLE_SHARED_STYLES,
     `
       .search-panel {
         display: flex;
@@ -642,7 +360,6 @@ export class SearchComponent implements OnInit {
     </div>
   `,
   styles: [
-    KINDLE_SHARED_STYLES,
     `
       .queue-list { display: flex; flex-direction: column; gap: 12px; }
       .queue-item {
@@ -779,7 +496,6 @@ export class QueueComponent implements OnInit {
     </div>
   `,
   styles: [
-    KINDLE_SHARED_STYLES,
     `
       .settings-layout {
         display: grid;
